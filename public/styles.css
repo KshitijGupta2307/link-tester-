@@ -1,0 +1,675 @@
+:root {
+  color-scheme: dark;
+
+  --charcoal-950: #0a0d13;
+  --charcoal-900: #10141c;
+  --panel-850: #171c28;
+  --panel-800: #1e2531;
+  --hairline: #2a3140;
+  --hairline-soft: #232936;
+
+  --ink-100: #edf0f5;
+  --ink-300: #b7bfce;
+  --ink-500: #7c8598;
+
+  --copper-300: #eec08c;
+  --copper-400: #e0a868;
+  --copper-600: #b8823f;
+
+  --signal-green: #3ddc84;
+  --signal-red: #ff5c6c;
+  --signal-amber: #ffc24b;
+  --signal-slate: #7c8598;
+
+  --yt-tint: #c2604b;
+  --ig-tint: #a6528c;
+  --tg-tint: #4b8fc2;
+
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* Dark is a deliberate, committed choice rather than a prefers-color-scheme
+   toggle: this is an operations console (status LEDs, embossed panels,
+   inset readouts), and that entire visual language depends on a dark base
+   to read correctly — the same reason monitoring tools like Grafana/Datadog
+   don't offer a "console mode, but beige" option. */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 600px at 12% -10%, color-mix(in srgb, var(--copper-400) 10%, transparent), transparent 60%),
+    var(--charcoal-900);
+  color: var(--ink-100);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.scene {
+  max-width: 980px;
+  margin-inline: auto;
+  padding: 3rem 1.5rem 4rem;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--copper-400);
+  outline-offset: 2px;
+}
+
+/* ---------- masthead ---------- */
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  animation: rise 0.5s ease both;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.wordmark-glyph {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.55), transparent 42%),
+    radial-gradient(circle at 62% 72%, var(--copper-300), var(--copper-600) 72%);
+  box-shadow:
+    0 4px 12px -3px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(0, 0, 0, 0.15) inset,
+    0 0 20px 1px color-mix(in srgb, var(--copper-400) 45%, transparent);
+  animation: bootIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both, breathe 4s ease-in-out 0.7s infinite;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.subtitle {
+  color: var(--ink-500);
+  margin: 0.15rem 0 0;
+  font-size: 0.92rem;
+}
+
+.system-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--signal-green);
+  box-shadow: 0 0 7px 1px color-mix(in srgb, var(--signal-green) 70%, transparent);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+.pulse-dot.busy {
+  background: var(--copper-400);
+  box-shadow: 0 0 7px 1px color-mix(in srgb, var(--copper-400) 70%, transparent);
+  animation-duration: 0.9s;
+}
+
+/* ---------- panels ---------- */
+
+.panel {
+  background: linear-gradient(180deg, var(--panel-800), var(--panel-850));
+  border: 1px solid var(--hairline-soft);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 40px -26px rgba(0, 0, 0, 0.7);
+  animation: rise 0.5s ease both;
+  position: relative;
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(0);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  transform-style: preserve-3d;
+}
+
+.panel:hover {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 26px 50px -24px rgba(0, 0, 0, 0.75);
+}
+
+/* A soft light sheen that tracks the tilt, like light catching brushed
+   metal as the panel angles toward you — the payoff of the tilt interaction
+   rather than decoration on its own. */
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    480px circle at var(--sheen-x, 50%) var(--sheen-y, 0%),
+    color-mix(in srgb, var(--copper-300) 10%, transparent),
+    transparent 60%
+  );
+  opacity: var(--sheen-o, 0);
+  transition: opacity 0.35s ease;
+}
+
+.console-panel--secondary {
+  animation-delay: 0.05s;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--copper-400);
+  margin: 0 0 1rem;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  background: var(--copper-400);
+  opacity: 0.65;
+}
+
+.control-row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.console-input {
+  flex: 1 1 320px;
+  background: var(--charcoal-950);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  color: var(--ink-100);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.4) inset;
+}
+
+.console-input::placeholder {
+  color: var(--ink-500);
+}
+
+.console-input:focus-visible {
+  border-color: var(--copper-400);
+  outline: none;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.4) inset, 0 0 0 3px color-mix(in srgb, var(--copper-400) 25%, transparent);
+}
+
+.control-meta {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.status-text {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--copper-300);
+  min-height: 1.1em;
+}
+
+#sheet-info {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-500);
+}
+
+.manual-result {
+  margin-top: 1rem;
+}
+
+.manual-result p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.checking-text {
+  color: var(--ink-500);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.92rem;
+  border-radius: 10px;
+  padding: 0.85rem 1.4rem;
+  cursor: pointer;
+  border: none;
+  white-space: nowrap;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  color: #241705;
+  background: linear-gradient(180deg, var(--copper-300), var(--copper-600));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 -3px 8px rgba(0, 0, 0, 0.25) inset,
+    0 12px 22px -10px color-mix(in srgb, var(--copper-400) 65%, transparent), 0 3px 0 var(--copper-600);
+}
+
+.btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.45) 48%, transparent 62%);
+  transform: translateX(-120%);
+  transition: transform 0.6s ease;
+  z-index: -1;
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 -3px 8px rgba(0, 0, 0, 0.25) inset,
+    0 16px 26px -10px color-mix(in srgb, var(--copper-400) 70%, transparent), 0 5px 0 var(--copper-600);
+}
+
+.btn-primary:hover:not(:disabled)::before {
+  transform: translateX(120%);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 -1px 4px rgba(0, 0, 0, 0.25) inset,
+    0 4px 10px -6px color-mix(in srgb, var(--copper-400) 55%, transparent);
+}
+
+.btn-secondary {
+  color: var(--ink-100);
+  background: linear-gradient(180deg, var(--panel-800), var(--charcoal-950));
+  border: 1px solid var(--hairline);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 3px 0 var(--charcoal-950);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--copper-600);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 1px 0 var(--charcoal-950);
+}
+
+.btn-ghost {
+  color: var(--copper-300);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  padding: 0.55rem 1rem;
+  font-size: 0.8rem;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--copper-400);
+}
+
+/* ---------- error banner ---------- */
+
+.error-banner {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--signal-red) 14%, transparent), color-mix(in srgb, var(--signal-red) 5%, transparent));
+  border: 1px solid color-mix(in srgb, var(--signal-red) 45%, transparent);
+  color: var(--signal-red);
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  animation: rise 0.35s ease both;
+}
+
+/* ---------- report ---------- */
+
+.report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.report-head .eyebrow {
+  margin: 0;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+
+.summary-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  background: var(--panel-800);
+  border: 1px solid var(--hairline-soft);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-500);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+}
+
+.summary-item strong {
+  color: var(--ink-100);
+  font-weight: 600;
+}
+
+.writeback-note {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-500);
+  background: var(--charcoal-950);
+  border: 1px solid var(--hairline-soft);
+  border-radius: 8px;
+  padding: 0.65rem 0.9rem;
+  margin: 0 0 1rem;
+}
+
+.writeback-note.writeback-error {
+  color: var(--signal-red);
+  border-color: color-mix(in srgb, var(--signal-red) 45%, transparent);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--hairline-soft);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th {
+  text-align: left;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  color: var(--ink-500);
+  padding: 0.75rem 0.9rem;
+  background: var(--charcoal-950);
+  border-bottom: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+
+td {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--hairline-soft);
+  color: var(--ink-300);
+  vertical-align: top;
+}
+
+tbody tr {
+  animation: rowIn 0.25s ease both;
+}
+
+tbody tr:hover {
+  background: color-mix(in srgb, var(--copper-400) 5%, transparent);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+td.link-cell a {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-100);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+td.link-cell a:hover {
+  color: var(--copper-300);
+  text-decoration: underline;
+}
+
+.platform-chip {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.4rem;
+  border-radius: 5px;
+  color: #fff;
+}
+
+.platform-youtube {
+  background: var(--yt-tint);
+}
+
+.platform-instagram {
+  background: var(--ig-tint);
+}
+
+.platform-telegram {
+  background: var(--tg-tint);
+}
+
+.platform-unknown {
+  background: var(--signal-slate);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.orb {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.65), transparent 45%), var(--dot-color);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--dot-color) 65%, transparent), 0 0 0 1px rgba(0, 0, 0, 0.25) inset;
+}
+
+.status-active {
+  color: var(--signal-green);
+}
+.status-active .orb {
+  --dot-color: var(--signal-green);
+}
+
+.status-inactive {
+  color: var(--signal-red);
+}
+.status-inactive .orb {
+  --dot-color: var(--signal-red);
+}
+
+.status-unverified {
+  color: var(--signal-amber);
+}
+.status-unverified .orb {
+  --dot-color: var(--signal-amber);
+}
+
+.status-invalid {
+  color: var(--signal-slate);
+}
+.status-invalid .orb {
+  --dot-color: var(--signal-slate);
+}
+
+.detail-cell {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-500);
+  max-width: 360px;
+}
+
+.foot-note {
+  text-align: center;
+  color: var(--ink-500);
+  font-size: 0.78rem;
+  margin-top: 0.5rem;
+}
+
+/* ---------- motion ---------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes bootIn {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    box-shadow: 0 4px 12px -3px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.15) inset,
+      0 0 20px 1px color-mix(in srgb, var(--copper-400) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 4px 12px -3px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.15) inset,
+      0 0 28px 4px color-mix(in srgb, var(--copper-400) 65%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masthead,
+  .panel,
+  .error-banner,
+  .wordmark-glyph,
+  tbody tr {
+    animation: none;
+  }
+  .pulse-dot {
+    animation: none;
+  }
+  .panel {
+    transition: none;
+  }
+  .btn {
+    transition: box-shadow 0.15s ease;
+  }
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 640px) {
+  .scene {
+    padding: 2rem 1rem 3rem;
+  }
+  .control-row {
+    flex-direction: column;
+  }
+  .console-input {
+    /* flex-basis is a main-axis size — once the row stacks to column that
+       axis becomes vertical, so the 320px meant as a min-width would
+       otherwise inflate the input to 320px tall. */
+    flex: none;
+    width: 100%;
+  }
+  .btn {
+    width: 100%;
+  }
+  .masthead {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .report-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+}

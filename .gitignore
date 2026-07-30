@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Google service account keys, however they get named/downloaded
+*service-account*.json
+*credentials*.json
+*key.json
+*.pem
+
+.vercel
