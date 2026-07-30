@@ -32,8 +32,15 @@ export const config = {
     botTokens: collectTelegramBotTokens(),
   },
   instagram: {
-    concurrency: intFromEnv("INSTAGRAM_CONCURRENCY", 2),
-    delayMs: intFromEnv("INSTAGRAM_DELAY_MS", 1500),
+    // Checks now run through a real headless browser (see lib/browser.js),
+    // which is inherently slower per-request (~1-3s of actual page render)
+    // than the plain-HTTP scraping this pacing was originally tuned for —
+    // that render time already paces requests, so a long extra delay on top
+    // mostly just adds wait time rather than avoiding detection the way it
+    // did for near-instant raw HTTP calls. Concurrency stays modest since
+    // each check is now a real browser page (memory/CPU cost), not a socket.
+    concurrency: intFromEnv("INSTAGRAM_CONCURRENCY", 3),
+    delayMs: intFromEnv("INSTAGRAM_DELAY_MS", 300),
   },
   youtube: {
     // Official oEmbed endpoint, no login/ban risk, so this can run faster
