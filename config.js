@@ -20,6 +20,12 @@ function collectTelegramBotTokens() {
   return tokens;
 }
 
+// Vercel/AWS Lambda run Chromium via @sparticuz/chromium's `--single-process`
+// build, which is much less tolerant of concurrent pages/contexts than a
+// normal multi-process Chromium (see lib/browser.js) — local dev uses a full
+// `playwright`-managed browser and doesn't have this constraint.
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
 export const config = {
   port: intFromEnv("PORT", 3000),
   sheetCsvUrl: process.env.SHEET_CSV_URL || "",
@@ -38,8 +44,11 @@ export const config = {
     // that render time already paces requests, so a long extra delay on top
     // mostly just adds wait time rather than avoiding detection the way it
     // did for near-instant raw HTTP calls. Concurrency stays modest since
-    // each check is now a real browser page (memory/CPU cost), not a socket.
-    concurrency: intFromEnv("INSTAGRAM_CONCURRENCY", 3),
+    // each check is now a real browser page (memory/CPU cost), not a socket
+    // — and lower still on serverless's `--single-process` Chromium, which
+    // ran out of shared-memory/GPU resources after just 1-2 concurrent pages
+    // in production testing on large (500+ link) batches.
+    concurrency: intFromEnv("INSTAGRAM_CONCURRENCY", isServerless ? 2 : 3),
     delayMs: intFromEnv("INSTAGRAM_DELAY_MS", 300),
   },
   youtube: {
