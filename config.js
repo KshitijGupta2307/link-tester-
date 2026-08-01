@@ -24,7 +24,7 @@ function collectTelegramBotTokens() {
 // build, which is much less tolerant of concurrent pages/contexts than a
 // normal multi-process Chromium (see lib/browser.js) — local dev uses a full
 // `playwright`-managed browser and doesn't have this constraint.
-const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+export const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
 export const config = {
   port: intFromEnv("PORT", 3000),
