@@ -20,12 +20,6 @@ function collectTelegramBotTokens() {
   return tokens;
 }
 
-// Vercel/AWS Lambda run Chromium via @sparticuz/chromium's `--single-process`
-// build, which is much less tolerant of concurrent pages/contexts than a
-// normal multi-process Chromium (see lib/browser.js) — local dev uses a full
-// `playwright`-managed browser and doesn't have this constraint.
-export const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
-
 export const config = {
   port: intFromEnv("PORT", 3000),
   sheetCsvUrl: process.env.SHEET_CSV_URL || "",
@@ -38,18 +32,19 @@ export const config = {
     botTokens: collectTelegramBotTokens(),
   },
   instagram: {
-    // Checks now run through a real headless browser (see lib/browser.js),
-    // which is inherently slower per-request (~1-3s of actual page render)
-    // than the plain-HTTP scraping this pacing was originally tuned for —
-    // that render time already paces requests, so a long extra delay on top
-    // mostly just adds wait time rather than avoiding detection the way it
-    // did for near-instant raw HTTP calls. Concurrency stays modest since
-    // each check is now a real browser page (memory/CPU cost), not a socket
-    // — and lower still on serverless's `--single-process` Chromium, which
-    // ran out of shared-memory/GPU resources after just 1-2 concurrent pages
-    // in production testing on large (500+ link) batches.
-    concurrency: intFromEnv("INSTAGRAM_CONCURRENCY", isServerless ? 2 : 3),
+    // Checks run through a real headless browser (see lib/browser.js), which
+    // is inherently slower per-request (~1-3s of actual page render) than
+    // plain-HTTP scraping — that render time already paces requests, so a
+    // long extra delay on top mostly just adds wait time. Concurrency stays
+    // modest since each check is a real browser page (memory/CPU cost), not
+    // a socket.
+    concurrency: intFromEnv("INSTAGRAM_CONCURRENCY", 3),
     delayMs: intFromEnv("INSTAGRAM_DELAY_MS", 300),
+    // How long to wait for Instagram's client-side JS to render either the
+    // real content or the "isn't available" message before giving up and
+    // reporting "Unverified" (see lib/checkInstagram.js). Kept above the
+    // ~3s observed floor for headroom on a smaller/shared-CPU host instance.
+    renderWaitMs: intFromEnv("INSTAGRAM_RENDER_WAIT_MS", 8000),
   },
   youtube: {
     // Official oEmbed endpoint, no login/ban risk, so this can run faster

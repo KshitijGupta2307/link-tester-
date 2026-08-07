@@ -122,7 +122,6 @@ function renderReport(results) {
           <td>${platformChipHtml(r.platform)}</td>
           <td>${escapeHtml(r.linkType)}</td>
           <td>${statusBadgeHtml(r.status, r.statusLabel)}</td>
-          <td class="detail-cell">${escapeHtml(r.detail || "")}</td>
         </tr>
       `
     )
@@ -193,7 +192,6 @@ async function runManualCheck() {
       <p>
         ${statusBadgeHtml(r.status, r.statusLabel)}
         ${r.platform !== "unknown" ? platformChipHtml(r.platform) : ""}
-        <span class="detail-cell">${escapeHtml(r.detail || "")}</span>
       </p>
     `;
   } catch (err) {
