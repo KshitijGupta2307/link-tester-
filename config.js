@@ -56,11 +56,17 @@ export const config = {
     apiKey: process.env.YOUTUBE_API_KEY || "",
   },
   weblink: {
-    // Plain HTTP HEAD/GET status check (see lib/checkWeblink.js) — much
-    // cheaper than the other platforms (no browser, no API call), so a
-    // higher concurrency and shorter delay is safe.
-    concurrency: intFromEnv("WEBLINK_CONCURRENCY", 10),
-    delayMs: intFromEnv("WEBLINK_DELAY_MS", 100),
+    // Checks run through the same real headless browser as Instagram (see
+    // lib/checkWeblink.js for why: plain HTTP requests get intermittently
+    // served a bot-verification "challenge" page by many sites' anti-bot
+    // layers, which reads as a normal 200 and produces false "Active"
+    // results). Concurrency stays modest for the same reason as Instagram —
+    // each check is a real browser page, not just a socket.
+    concurrency: intFromEnv("WEBLINK_CONCURRENCY", 4),
+    delayMs: intFromEnv("WEBLINK_DELAY_MS", 150),
+    // How long to let a page settle (client-side redirects, SPA renders,
+    // JS-gated interstitials) before reading its final status/content.
+    renderWaitMs: intFromEnv("WEBLINK_RENDER_WAIT_MS", 3000),
   },
   requestTimeoutMs: intFromEnv("REQUEST_TIMEOUT_MS", 10000),
   google: {
