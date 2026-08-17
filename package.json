@@ -1,7 +1,7 @@
 {
   "name": "link-checker",
   "version": "1.0.0",
-  "description": "Checks YouTube, Instagram, and Telegram links from a Google Sheet for liveness",
+  "description": "Checks YouTube, Instagram, Telegram, and generic web links from a Google Sheet for liveness",
   "type": "module",
   "main": "server.js",
   "engines": {

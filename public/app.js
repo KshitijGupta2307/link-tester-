@@ -16,7 +16,7 @@ const systemStatusTextEl = document.getElementById("system-status-text");
 
 const CHUNK_SIZE = 15; // keeps each /check-batch call comfortably under serverless function time limits
 
-const PLATFORM_LABELS = { youtube: "YT", instagram: "IG", telegram: "TG" };
+const PLATFORM_LABELS = { youtube: "YT", instagram: "IG", telegram: "TG", weblink: "WEB" };
 const STATUS_CLASSES = { alive: "status-active", dead: "status-inactive", unknown: "status-unverified" };
 
 let lastResults = [];

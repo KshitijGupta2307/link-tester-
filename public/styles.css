@@ -24,6 +24,7 @@
   --yt-tint: #c2604b;
   --ig-tint: #a6528c;
   --tg-tint: #4b8fc2;
+  --web-tint: #a3873f;
 
   --font-display: "Space Grotesk", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
@@ -501,6 +502,10 @@ td.link-cell a:hover {
 
 .platform-telegram {
   background: var(--tg-tint);
+}
+
+.platform-weblink {
+  background: var(--web-tint);
 }
 
 .platform-unknown {

@@ -55,6 +55,13 @@ export const config = {
     // oEmbed for precise public/unlisted/private/deleted detection.
     apiKey: process.env.YOUTUBE_API_KEY || "",
   },
+  weblink: {
+    // Plain HTTP HEAD/GET status check (see lib/checkWeblink.js) — much
+    // cheaper than the other platforms (no browser, no API call), so a
+    // higher concurrency and shorter delay is safe.
+    concurrency: intFromEnv("WEBLINK_CONCURRENCY", 10),
+    delayMs: intFromEnv("WEBLINK_DELAY_MS", 100),
+  },
   requestTimeoutMs: intFromEnv("REQUEST_TIMEOUT_MS", 10000),
   google: {
     // Service account for writing the "Removed" column back into the actual
