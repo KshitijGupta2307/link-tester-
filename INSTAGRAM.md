@@ -36,10 +36,13 @@ person would see it), and reads what actually shows up on screen.
 7. **If a browser check still isn't possible**, the app falls back to a
    plain, simple web request with no browser involved. That can only
    reliably catch a link Instagram flatly doesn't recognize (404) —
-   anything else defaults to **Active**, since a plain request can never see
-   the "isn't available" message. This is a deliberate trade-off: it's
-   safer to lean toward "Active" than to wrongly flag a working link as
-   removed.
+   everything else comes back **Unverified**, since a plain request can
+   never see the "isn't available" message and would otherwise just be
+   guessing. (An earlier version of this app defaulted that guess to
+   "Active" instead — dropped by explicit decision on 2026-08-17 after it
+   caused real removed links to be misreported as Active whenever the
+   browser check itself wasn't working. Never guess "Active" is now the
+   rule everywhere in this app, not just here.)
 
 ## Flowchart
 
@@ -59,7 +62,7 @@ flowchart TD
     J -->|Works this time| D
     J -->|Fails again| K[Fall back to a plain web request\n- no browser, can't read the page's text]
     K -->|Link returns a flat 404| G
-    K -->|Anything else| H
+    K -->|Anything else| I
 ```
 
 ## In short
@@ -67,7 +70,12 @@ flowchart TD
 - Most links get a real, trustworthy answer (**Active** or **Removed**)
   because a real browser reads the actual page.
 - A small number may come back **Unverified** if the page was unusually
-  slow to finish loading.
-- Only when a browser check truly isn't possible does the app fall back to
-  a guess — and that guess is designed to favor "Active" rather than risk
-  wrongly marking a working link as removed.
+  slow to finish loading, or if the browser check itself couldn't run at
+  all. The app never guesses "Active" to force a binary answer — an
+  Unverified result means exactly what it says: this one honestly couldn't
+  be checked, not "probably fine."
+- If a batch comes back with a large number of Unverified Instagram
+  results, that's a signal the headless browser isn't working in that
+  environment (check the server logs for `[instagram] headless check
+  failed` — see `lib/checkInstagram.js`), not that those links are actually
+  in some in-between state.
